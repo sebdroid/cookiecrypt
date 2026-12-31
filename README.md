@@ -29,7 +29,7 @@ xcaddy build --with github.com/sebdroid/cookiecrypt
 
 ```Caddyfile
 {
-	order cookiecrypt before reverse_proxy
+	order cookiecrypt first
 }
 
 example.com {
@@ -39,6 +39,9 @@ example.com {
 	reverse_proxy http://127.0.0.1:5173
 }
 ```
+
+> [!IMPORTANT]
+> Order `cookiecrypt` first so every other handler sees decrypted cookies. Caddy runs `vars`, `map`, `header` and authentication (`basic_auth`, `forward_auth`, auth plugins) before `reverse_proxy`, so placed any later those handlers only ever see the ciphertext. Inside a `route` block, put `cookiecrypt` at the top instead.
 
 Generate a key with:
 

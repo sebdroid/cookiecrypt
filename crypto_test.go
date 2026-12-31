@@ -22,8 +22,6 @@ const (
 	testKey2 = "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
 )
 
-func ptr[T any](v T) *T { return &v }
-
 // newCC builds a provisioned middleware with sane test defaults.
 func newCC(t *testing.T, mutate func(*Cookiecrypt)) *Cookiecrypt {
 	t.Helper()
@@ -120,7 +118,7 @@ func TestProvisionKeys(t *testing.T) {
 	})
 
 	t.Run("explicitly empty prefix enables no-prefix mode", func(t *testing.T) {
-		cc := &Cookiecrypt{Keys: []string{testKey1}, Prefix: ptr("")}
+		cc := &Cookiecrypt{Keys: []string{testKey1}, Prefix: new("")}
 		require.NoError(t, cc.provision())
 		assert.Equal(t, "", cc.prefix)
 	})
@@ -128,7 +126,7 @@ func TestProvisionKeys(t *testing.T) {
 
 func TestValidate(t *testing.T) {
 	valid := func() *Cookiecrypt {
-		return &Cookiecrypt{Keys: []string{testKey1}, Prefix: ptr("cc_"), MaxCookieSize: 4096}
+		return &Cookiecrypt{Keys: []string{testKey1}, Prefix: new("cc_"), MaxCookieSize: 4096}
 	}
 
 	t.Run("ok", func(t *testing.T) {
@@ -149,7 +147,7 @@ func TestValidate(t *testing.T) {
 
 	t.Run("empty prefix is valid (no-prefix mode)", func(t *testing.T) {
 		cc := valid()
-		cc.Prefix = ptr("")
+		cc.Prefix = new("")
 		assert.NoError(t, cc.Validate())
 	})
 
@@ -161,7 +159,7 @@ func TestValidate(t *testing.T) {
 
 	t.Run("non-token prefix", func(t *testing.T) {
 		cc := valid()
-		cc.Prefix = ptr("cc prefix")
+		cc.Prefix = new("cc prefix")
 		assert.Error(t, cc.Validate())
 	})
 
