@@ -321,7 +321,7 @@ func TestResponseWriterUnwrap(t *testing.T) {
 }
 
 func TestE2ECustomPrefix(t *testing.T) {
-	cc := newCC(t, func(cc *Cookiecrypt) { cc.Prefix = ptr("enc_") })
+	cc := newCC(t, func(cc *Cookiecrypt) { cc.Prefix = new("enc_") })
 
 	rec := runResponse(t, cc, setCookieHandler([]string{"session=v; Path=/"}, nil))
 	lines := rec.Header().Values("Set-Cookie")
@@ -380,7 +380,7 @@ func TestPrefixCarryingNames(t *testing.T) {
 func TestE2ENoPrefix(t *testing.T) {
 	long := strings.Repeat("0123456789", 200) // forces splitting at 1024
 	cc := newCC(t, func(cc *Cookiecrypt) {
-		cc.Prefix = ptr("")
+		cc.Prefix = new("")
 		cc.MaxCookieSize = 1024
 		cc.AllowOutbound = []string{"pub_*"}
 	})
@@ -418,7 +418,7 @@ func TestE2ENoPrefix(t *testing.T) {
 
 func TestNoPrefixInbound(t *testing.T) {
 	cc := newCC(t, func(cc *Cookiecrypt) {
-		cc.Prefix = ptr("")
+		cc.Prefix = new("")
 		cc.AllowInbound = []string{"sso_*", "clock", "mp_*"}
 		cc.AllowOutbound = []string{"pub"}
 	})
